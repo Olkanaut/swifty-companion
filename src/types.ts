@@ -1,0 +1,25 @@
+export type AccountStatus = 'active' | 'alumni' | 'blackholed';
+
+export interface Skill {
+  name: string;
+  level: number;
+}
+
+export interface Project {
+  id: number;
+  name: string;
+  validated: boolean;
+}
+
+export interface User {
+  login: string;
+  email: string;
+  phone: string | null;
+  imageUrl: string | null;
+  location: string | null;
+  wallet: number;
+  level: number;
+  status: AccountStatus;
+  skills: Skill[];
+  projects: Project[];
+}
