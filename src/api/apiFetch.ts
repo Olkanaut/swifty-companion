@@ -11,7 +11,9 @@ function errorForStatus(status: number): ApiError {
   return new ApiError('server');
 }
 
-export async function apiFetch<T>(path: string, retryOn401 = true): Promise<T> {
+// retryOn401 caps the retry at one attempt; it's an internal recursion guard,
+// never a caller-facing option, so it stays out of apiFetch's public signature.
+async function request<T>(path: string, retryOn401: boolean): Promise<T> {
   const token = await getAccessToken().catch(() => {
     throw new ApiError('network');
   });
@@ -24,9 +26,11 @@ export async function apiFetch<T>(path: string, retryOn401 = true): Promise<T> {
 
   if (res.status === 401 && retryOn401) {
     await getAccessToken(true);
-    return apiFetch<T>(path, false);
+    return request<T>(path, false);
   }
   if (!res.ok) throw errorForStatus(res.status);
 
   return res.json() as Promise<T>;
 }
+
+export const apiFetch = <T>(path: string) => request<T>(path, true);
