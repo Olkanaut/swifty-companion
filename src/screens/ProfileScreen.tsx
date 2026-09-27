@@ -10,7 +10,7 @@ export function ProfileScreen({ route }: ScreenProps<'Profile'>) {
   const { user } = route.params;
 
   return (
-    <Screen>
+    <Screen edges={['bottom', 'left', 'right']}>
       <IdentityCard user={user} />
       <LevelCard level={user.level} />
       <DetailsGrid user={user} />
