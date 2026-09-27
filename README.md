@@ -31,6 +31,10 @@ Opens http://localhost:8081. Meant for quick layout checks only: the header, ges
 
 Until the 42 API is connected, search one of: `jdoe`, `asmith`, `rjones`. The login `offline` simulates a network error; any other login is "not found".
 
+### Environment variables
+
+Copy `.env.example` to `.env` and fill in your own 42 API credentials (create an app at [profile.intra.42.fr/oauth/applications](https://profile.intra.42.fr/oauth/applications)). `.env` is git-ignored and must never be committed.
+
 ## Building native apps
 
 ### Locally
@@ -76,3 +80,6 @@ npx eas-cli@latest build -p ios --profile preview       # iOS Simulator build
 - **Android:** open the build's download link on the phone and install the `.apk` (or `adb install app.apk`).
 - **iOS Simulator:** no Apple Developer account needed; `npx eas-cli@latest build:run -p ios --latest` installs it into the simulator.
 - **A physical iPhone** requires an Apple Developer account (paid) for signing.
+
+### Testing
+- test token: `npx tsx --env-file=.env scripts/test-token.mjs`

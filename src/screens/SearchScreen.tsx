@@ -17,8 +17,10 @@ export function SearchScreen({ navigation }: ScreenProps<'Search'>) {
 
   const search = async () => {
     if (!canSearch) return;
+
     setIsLoading(true);
     setError(null);
+
     try {
       navigation.navigate('Profile', { user: await fetchUser(query) });
     } catch (e) {
