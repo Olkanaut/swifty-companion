@@ -1,8 +1,11 @@
+// Canned fixtures for exercising the UI or writing test scripts without hitting
+// the live 42 API. Not used by the app itself (see src/api/users.ts for that).
 import type { User } from '@/types';
+import { ApiError } from '../src/api/errors';
 
 export const MOCK_USERS: User[] = [
   {
-    login: 'jdoe',
+    login: 'test-jdoe',
     email: 'jdoe@student.42.fr',
     phone: '+33 6 12 34 56 78',
     imageUrl: null,
@@ -24,7 +27,7 @@ export const MOCK_USERS: User[] = [
     ],
   },
   {
-    login: 'asmith',
+    login: 'test-asmith',
     email: 'asmith@student.42.fr',
     phone: null,
     imageUrl: null,
@@ -42,7 +45,7 @@ export const MOCK_USERS: User[] = [
     ],
   },
   {
-    login: 'rjones',
+    login: 'test-rjones',
     email: 'rjones@student.42.fr',
     phone: null,
     imageUrl: null,
@@ -54,3 +57,17 @@ export const MOCK_USERS: User[] = [
     projects: [{ id: 1, name: 'libft', validated: false }],
   },
 ];
+
+const MOCK_LATENCY_MS = 600;
+const usersByLogin = new Map(MOCK_USERS.map((user) => [user.login, user]));
+
+// Mirrors the real fetchUser's behavior/timing without a network call.
+// The login "offline" simulates a network failure.
+export async function mockFetchUser(login: string): Promise<User> {
+  await new Promise((resolve) => setTimeout(resolve, MOCK_LATENCY_MS));
+  if (login === 'offline') throw new ApiError('network');
+
+  const user = usersByLogin.get(login);
+  if (!user) throw new ApiError('not_found');
+  return user;
+}

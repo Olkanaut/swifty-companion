@@ -27,13 +27,11 @@ npm run web
 
 Opens http://localhost:8081. Meant for quick layout checks only: the header, gestures and keyboard differ from a real device.
 
-### Mock data
-
-Until the 42 API is connected, search one of: `jdoe`, `asmith`, `rjones`. The login `offline` simulates a network error; any other login is "not found".
-
 ### Environment variables
 
-Copy `.env.example` to `.env` and fill in your own 42 API credentials (create an app at [profile.intra.42.fr/oauth/applications](https://profile.intra.42.fr/oauth/applications)). `.env` is git-ignored and must never be committed.
+Copy `.env.example` to `.env` and fill in your own 42 API credentials (create an app at [profile.intra.42.fr/oauth/applications](https://profile.intra.42.fr/oauth/applications)). `.env` is git-ignored and must never be committed. Without valid credentials the app fails fast on startup with a clear error instead of a confusing network failure.
+
+Search any real 42 login.
 
 ## Building native apps
 
@@ -82,4 +80,5 @@ npx eas-cli@latest build -p ios --profile preview       # iOS Simulator build
 - **A physical iPhone** requires an Apple Developer account (paid) for signing.
 
 ### Testing
+
 - test token: `npx tsx --env-file=.env scripts/test-token.mjs`

@@ -21,7 +21,12 @@ globalThis.fetch = (url, ...rest) => {
 
 // getAccessToken: dedupe, cache reuse, forced refresh
 const [t1, t2, t3, t4, t5] = await Promise.all(Array.from({ length: 5 }, () => getAccessToken()));
-console.log('dedupe ok:', [t2, t3, t4, t5].every((t) => t === t1), '| token requests:', tokenRequests);
+console.log(
+  'dedupe ok:',
+  [t2, t3, t4, t5].every((t) => t === t1),
+  '| token requests:',
+  tokenRequests,
+);
 
 await getAccessToken();
 console.log('cache reused, still:', tokenRequests, 'token requests');

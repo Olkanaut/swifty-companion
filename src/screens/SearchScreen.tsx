@@ -49,7 +49,8 @@ export function SearchScreen({ navigation }: ScreenProps<'Search'>) {
           onChangeText={onChangeLogin}
           onSubmitEditing={search}
           editable={!isLoading}
-          placeholder="jdoe"
+          placeholder="login"
+          placeholderTextColor={colors.textMuted}
           accessibilityLabel="42 login"
           autoCapitalize="none"
           autoCorrect={false}
