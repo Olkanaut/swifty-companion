@@ -1,33 +1,37 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/theme';
 
-const SIZE = 56;
+const DEFAULT_SIZE = 56;
 
 interface AvatarProps {
   login: string;
   imageUrl: string | null;
+  size?: number;
 }
 
-export function Avatar({ login, imageUrl }: AvatarProps) {
+export function Avatar({ login, imageUrl, size = DEFAULT_SIZE }: AvatarProps) {
+  const dimensions = { width: size, height: size, borderRadius: size / 2 };
+
   if (imageUrl) {
     return (
       <Image
         source={{ uri: imageUrl }}
         accessibilityLabel={`${login} profile picture`}
-        style={styles.avatar}
+        style={dimensions}
       />
     );
   }
 
   return (
-    <View style={[styles.avatar, styles.fallback]}>
-      <Text style={styles.initials}>{login.slice(0, 2).toUpperCase()}</Text>
+    <View style={[styles.fallback, dimensions]}>
+      <Text style={[styles.initials, { fontSize: size * 0.3 }]}>
+        {login.slice(0, 2).toUpperCase()}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  avatar: { width: SIZE, height: SIZE, borderRadius: SIZE / 2 },
   fallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.border },
-  initials: { fontSize: 16, fontWeight: '700', color: colors.textMuted },
+  initials: { fontWeight: '700', color: colors.textMuted },
 });

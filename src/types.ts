@@ -11,6 +11,12 @@ export interface Project {
   validated: boolean;
 }
 
+export interface UserSuggestion {
+  login: string;
+  displayName: string;
+  imageUrl: string | null;
+}
+
 export interface User {
   login: string;
   email: string;

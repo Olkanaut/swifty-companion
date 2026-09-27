@@ -1,28 +1,56 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { errorMessage } from '@/api/errors';
-import { fetchUser } from '@/api/users';
+import { fetchUser, searchUsers } from '@/api/users';
+import { Avatar } from '@/components/Avatar';
 import { ErrorBanner } from '@/components/ErrorBanner';
 import { Screen } from '@/components/Screen';
 import type { ScreenProps } from '@/navigation';
 import { colors, radius, spacing, typography } from '@/theme';
+import type { UserSuggestion } from '@/types';
+
+const MIN_QUERY_LENGTH = 2;
+const DEBOUNCE_MS = 250;
 
 export function SearchScreen({ navigation }: ScreenProps<'Search'>) {
   const [login, setLogin] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<UserSuggestion[]>([]);
 
   const query = login.trim().toLowerCase();
   const canSearch = query.length > 0 && !isLoading;
 
-  const search = async () => {
-    if (!canSearch) return;
+  // Debounces the query and cancels a stale in-flight request whenever a newer
+  // one supersedes it — the effect cleanup covers both cases (retyping before the
+  // timer fires, and retyping while a request is already in flight).
+  useEffect(() => {
+    if (query.length < MIN_QUERY_LENGTH) return;
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      searchUsers(query, controller.signal)
+        .then(setSuggestions)
+        .catch((e) => {
+          if (!(e instanceof DOMException && e.name === 'AbortError')) setSuggestions([]);
+        });
+    }, DEBOUNCE_MS);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
+
+  const goToProfile = async (targetLogin: string) => {
+    if (!targetLogin || isLoading) return;
+
+    setSuggestions([]);
     setIsLoading(true);
     setError(null);
 
     try {
-      navigation.navigate('Profile', { user: await fetchUser(query) });
+      navigation.navigate('Profile', { user: await fetchUser(targetLogin) });
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -35,6 +63,8 @@ export function SearchScreen({ navigation }: ScreenProps<'Search'>) {
     setError(null);
   };
 
+  const showSuggestions = query.length >= MIN_QUERY_LENGTH && suggestions.length > 0 && !isLoading;
+
   return (
     <Screen>
       <View style={styles.header}>
@@ -44,21 +74,55 @@ export function SearchScreen({ navigation }: ScreenProps<'Search'>) {
 
       <View style={styles.form}>
         <Text style={typography.label}>42 login</Text>
-        <TextInput
-          value={login}
-          onChangeText={onChangeLogin}
-          onSubmitEditing={search}
-          editable={!isLoading}
-          placeholder="login"
-          placeholderTextColor={colors.textMuted}
-          accessibilityLabel="42 login"
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="search"
-          style={styles.input}
-        />
+
+        <View style={styles.inputWrapper}>
+          <TextInput
+            value={login}
+            onChangeText={onChangeLogin}
+            onSubmitEditing={() => goToProfile(query)}
+            editable={!isLoading}
+            placeholder="login"
+            placeholderTextColor={colors.textMuted}
+            accessibilityLabel="42 login"
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+            style={styles.input}
+          />
+
+          {showSuggestions && (
+            <>
+              {/* Catches taps anywhere else on the form (including the button) to dismiss the list. */}
+              <Pressable
+                style={styles.backdrop}
+                onPress={() => setSuggestions([])}
+                accessibilityElementsHidden
+              />
+              <View style={styles.suggestions}>
+                {suggestions.map((suggestion, index) => (
+                  <Pressable
+                    key={suggestion.login}
+                    onPress={() => goToProfile(suggestion.login)}
+                    style={({ pressed }) => [
+                      styles.suggestionRow,
+                      index !== suggestions.length - 1 && styles.suggestionRowDivider,
+                      pressed && styles.dimmed,
+                    ]}
+                  >
+                    <Avatar login={suggestion.login} imageUrl={suggestion.imageUrl} size={32} />
+                    <View style={styles.suggestionText}>
+                      <Text style={typography.value}>{suggestion.login}</Text>
+                      <Text style={typography.muted}>{suggestion.displayName}</Text>
+                    </View>
+                  </Pressable>
+                ))}
+              </View>
+            </>
+          )}
+        </View>
+
         <Pressable
-          onPress={search}
+          onPress={() => goToProfile(query)}
           disabled={!canSearch}
           accessibilityRole="button"
           accessibilityState={{ busy: isLoading }}
@@ -79,6 +143,7 @@ export function SearchScreen({ navigation }: ScreenProps<'Search'>) {
 const styles = StyleSheet.create({
   header: { gap: spacing.xs },
   form: { gap: spacing.md, marginTop: spacing.xl },
+  inputWrapper: { position: 'relative', zIndex: 1 },
   input: {
     height: 48,
     paddingHorizontal: spacing.lg,
@@ -89,6 +154,41 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radius.md,
   },
+  // A generous fixed height covers the rest of the form (button, error banner)
+  // without needing to measure it, so any tap outside the input/list dismisses it.
+  backdrop: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    height: 600,
+  },
+  suggestions: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    marginTop: spacing.xs,
+    zIndex: 1,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    elevation: 4,
+    shadowColor: colors.text,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+  },
+  suggestionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.sm,
+  },
+  suggestionRowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  suggestionText: { flexShrink: 1 },
   button: {
     height: 48,
     alignItems: 'center',

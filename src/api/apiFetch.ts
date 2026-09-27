@@ -13,24 +13,28 @@ function errorForStatus(status: number): ApiError {
 
 // retryOn401 caps the retry at one attempt; it's an internal recursion guard,
 // never a caller-facing option, so it stays out of apiFetch's public signature.
-async function request<T>(path: string, retryOn401: boolean): Promise<T> {
+async function request<T>(path: string, retryOn401: boolean, signal?: AbortSignal): Promise<T> {
   const token = await getAccessToken().catch(() => {
     throw new ApiError('network');
   });
 
   const res = await fetch(`${BASE_URL}${path}`, {
     headers: { Authorization: `Bearer ${token}` },
-  }).catch(() => {
+    signal,
+  }).catch((err) => {
+    // A deliberate cancellation isn't a network failure — let it propagate as-is
+    // so callers can tell "we cancelled this" apart from "it actually failed".
+    if (err instanceof DOMException && err.name === 'AbortError') throw err;
     throw new ApiError('network');
   });
 
   if (res.status === 401 && retryOn401) {
     await getAccessToken(true);
-    return request<T>(path, false);
+    return request<T>(path, false, signal);
   }
   if (!res.ok) throw errorForStatus(res.status);
 
   return res.json() as Promise<T>;
 }
 
-export const apiFetch = <T>(path: string) => request<T>(path, true);
+export const apiFetch = <T>(path: string, signal?: AbortSignal) => request<T>(path, true, signal);
