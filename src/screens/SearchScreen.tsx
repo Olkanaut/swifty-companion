@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { errorMessage } from '@/api/errors';
 import { fetchUser, searchUsers } from '@/api/users';
 import { Avatar } from '@/components/Avatar';
@@ -11,6 +19,7 @@ import type { UserSuggestion } from '@/types';
 
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 250;
+const LOGO = require('../../assets/logo-mark.png');
 
 export function SearchScreen({ navigation }: ScreenProps<'Search'>) {
   const [login, setLogin] = useState('');
@@ -68,7 +77,10 @@ export function SearchScreen({ navigation }: ScreenProps<'Search'>) {
   return (
     <Screen>
       <View style={styles.header}>
-        <Text style={typography.title}>Swifty Companion</Text>
+        <View style={styles.titleRow}>
+          <Image source={LOGO} resizeMode="contain" style={styles.logo} />
+          <Text style={typography.title}>Swifty Companion</Text>
+        </View>
         <Text style={typography.muted}>Find a 42 student by login</Text>
       </View>
 
@@ -142,6 +154,8 @@ export function SearchScreen({ navigation }: ScreenProps<'Search'>) {
 
 const styles = StyleSheet.create({
   header: { gap: spacing.xs },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  logo: { width: 32, height: 28 },
   form: { gap: spacing.md, marginTop: spacing.xl },
   inputWrapper: { position: 'relative', zIndex: 1 },
   input: {
