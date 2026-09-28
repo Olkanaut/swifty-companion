@@ -1,6 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ProgressBar } from '@/components/ProgressBar';
-import { Section } from '@/components/Section';
 import { skillProgress } from '@/lib/progress';
 import { spacing, typography } from '@/theme';
 import type { Skill } from '@/types';
@@ -23,17 +22,18 @@ function SkillRow({ skill }: { skill: Skill }) {
 
 export function SkillsSection({ skills }: { skills: Skill[] }) {
   return (
-    <Section title="Skills">
+    <View style={styles.list}>
       {skills.length ? (
         skills.map((skill) => <SkillRow key={skill.name} skill={skill} />)
       ) : (
         <Text style={typography.muted}>No skills yet</Text>
       )}
-    </Section>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  list: { gap: spacing.md },
   row: { gap: spacing.xs },
   header: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
   name: { flexShrink: 1 },

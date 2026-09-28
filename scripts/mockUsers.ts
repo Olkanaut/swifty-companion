@@ -25,6 +25,7 @@ export const MOCK_USERS: User[] = [
       { id: 3, name: 'philosophers', validated: false },
       { id: 4, name: 'minishell', validated: true },
     ],
+    achievements: [{ id: 1, name: 'Early bird', description: 'Logged in before 7am' }],
   },
   {
     login: 'test-asmith',
@@ -43,6 +44,7 @@ export const MOCK_USERS: User[] = [
       { id: 1, name: 'libft', validated: true },
       { id: 2, name: 'get_next_line', validated: true },
     ],
+    achievements: [],
   },
   {
     login: 'test-rjones',
@@ -55,6 +57,7 @@ export const MOCK_USERS: User[] = [
     status: 'blackholed',
     skills: [],
     projects: [{ id: 1, name: 'libft', validated: false }],
+    achievements: [],
   },
 ];
 

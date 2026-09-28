@@ -1,6 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
-import { Section } from '@/components/Section';
 import { colors, radius, spacing, typography } from '@/theme';
 import type { Project } from '@/types';
 
@@ -21,17 +20,18 @@ function ProjectRow({ project }: { project: Project }) {
 
 export function ProjectsSection({ projects }: { projects: Project[] }) {
   return (
-    <Section title="Projects">
+    <View style={styles.list}>
       {projects.length ? (
         projects.map((project) => <ProjectRow key={project.id} project={project} />)
       ) : (
         <Text style={typography.muted}>No completed projects yet</Text>
       )}
-    </Section>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  list: { gap: spacing.md },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

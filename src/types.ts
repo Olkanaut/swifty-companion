@@ -11,6 +11,12 @@ export interface Project {
   validated: boolean;
 }
 
+export interface Achievement {
+  id: number;
+  name: string;
+  description: string;
+}
+
 export interface UserSuggestion {
   login: string;
   displayName: string;
@@ -28,4 +34,5 @@ export interface User {
   status: AccountStatus;
   skills: Skill[];
   projects: Project[];
+  achievements: Achievement[];
 }

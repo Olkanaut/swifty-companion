@@ -1,4 +1,4 @@
-import type { AccountStatus, Project, Skill, User, UserSuggestion } from '@/types';
+import type { AccountStatus, Achievement, Project, Skill, User, UserSuggestion } from '@/types';
 import { apiFetch } from './apiFetch';
 
 const SUGGESTIONS_PAGE_SIZE = 8;
@@ -22,6 +22,13 @@ interface RawProjectUser {
   project: { id: number; name: string };
 }
 
+interface RawAchievement {
+  id: number;
+  name: string;
+  description: string;
+  visible: boolean;
+}
+
 interface RawUser {
   login: string;
   email: string;
@@ -32,6 +39,7 @@ interface RawUser {
   'alumni?': boolean;
   cursus_users: RawCursusUser[];
   projects_users: RawProjectUser[];
+  achievements: RawAchievement[];
 }
 
 function accountStatus(raw: RawUser, mainCursus?: RawCursusUser): AccountStatus {
@@ -49,6 +57,12 @@ function mapProjects(raw: RawProjectUser[]): Project[] {
     .map((p) => ({ id: p.project.id, name: p.project.name, validated: p['validated?'] === true }));
 }
 
+function mapAchievements(raw: RawAchievement[]): Achievement[] {
+  return raw
+    .filter((a) => a.visible)
+    .map((a) => ({ id: a.id, name: a.name, description: a.description }));
+}
+
 function mapUser(raw: RawUser): User {
   const mainCursus = raw.cursus_users.find((c) => c.cursus.kind === 'main');
 
@@ -63,6 +77,7 @@ function mapUser(raw: RawUser): User {
     status: accountStatus(raw, mainCursus),
     skills: mainCursus?.skills ?? [],
     projects: mapProjects(raw.projects_users),
+    achievements: mapAchievements(raw.achievements),
   };
 }
 

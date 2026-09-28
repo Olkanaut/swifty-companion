@@ -11,6 +11,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
+    overflow: 'hidden',
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
   },
