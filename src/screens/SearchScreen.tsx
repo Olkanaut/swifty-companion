@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -26,6 +26,11 @@ export function SearchScreen({ navigation }: ScreenProps<'Search'>) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<UserSuggestion[]>([]);
+  // React Navigation keeps this screen mounted when navigating forward, so without
+  // this the debounced effect below would still fire a search for the login we just
+  // selected once we've already left the screen. Reading a ref (not a dependency)
+  // lets us skip that without re-triggering the effect on every selection.
+  const lastSelectedLogin = useRef<string | null>(null);
 
   const query = login.trim().toLowerCase();
   const canSearch = query.length > 0 && !isLoading;
@@ -34,7 +39,7 @@ export function SearchScreen({ navigation }: ScreenProps<'Search'>) {
   // one supersedes it — the effect cleanup covers both cases (retyping before the
   // timer fires, and retyping while a request is already in flight).
   useEffect(() => {
-    if (query.length < MIN_QUERY_LENGTH) return;
+    if (query.length < MIN_QUERY_LENGTH || query === lastSelectedLogin.current) return;
 
     const controller = new AbortController();
     const timer = setTimeout(() => {
@@ -54,6 +59,8 @@ export function SearchScreen({ navigation }: ScreenProps<'Search'>) {
   const goToProfile = async (targetLogin: string) => {
     if (!targetLogin || isLoading) return;
 
+    lastSelectedLogin.current = targetLogin;
+    setLogin(targetLogin);
     setSuggestions([]);
     setIsLoading(true);
     setError(null);
