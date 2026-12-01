@@ -82,3 +82,11 @@ npx eas-cli@latest build -p ios --profile preview       # iOS Simulator build
 ### Testing
 
 - test token: `npx tsx --env-file=.env scripts/test-token.mjs`
+
+### Benchmarks
+
+```bash
+npm run bench
+```
+
+Runs the [Vitest](https://vitest.dev/guide/benchmarking) benchmarks in `bench/`: parsing 42 API profiles and search results (`fetchUser`, `searchUsers`, with `fetch` stubbed, so no credentials or network are needed) and the progress helpers. In CI, [CodSpeed](https://codspeed.io) runs them on every pull request and on `main` (`.github/workflows/codspeed.yml`) and reports performance changes on the pull request.
